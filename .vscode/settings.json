@@ -1,0 +1,6 @@
+{
+  // Make helpers/ importable from the "Run Python File" button and new terminals.
+  "terminal.integrated.env.osx": { "PYTHONPATH": "${workspaceFolder}" },
+  // Let Pylance resolve `from helpers import ...`.
+  "python.analysis.extraPaths": ["${workspaceFolder}"]
+}

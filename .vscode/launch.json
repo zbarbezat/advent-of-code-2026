@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Debug the day folder of the file you have open: runs `python -m <day>.main` from the repo root.
+      "name": "AoC: current day",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "${fileDirnameBasename}.main",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      // Same as above, but runs the cases in <day>/tests.txt.
+      "name": "AoC: current day (tests)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "${fileDirnameBasename}.main",
+      "args": ["--test"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      // Debug whichever .py file is open, with the repo root importable (for helpers/).
+      "name": "AoC: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONPATH": "${workspaceFolder}" },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}
