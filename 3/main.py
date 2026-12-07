@@ -7,6 +7,18 @@ class Point:
         self.row = row
         self.col = col
 
+    def _key(self):
+        return (type(self), self.row, self.col)
+
+    def __eq__(self, other):
+        if self.row == other.row and self.col == other.col:
+            return True
+        else:
+            return False
+
+    def __hash__(self):
+        return hash(self._key())
+
     def get(self):
         return [self.row, self.col]
 
@@ -36,10 +48,12 @@ class Grid:
             
 
     def get_point(self, point: Point):
+        if point.row < 0 or point.col < 0:
+            return None
         try:
             return(self.grid[point.row][point.col])
         except IndexError:
-            pass
+            return None
 
 def is_square(grid: Grid, p1: Point, p3: Point):
         '''
@@ -75,9 +89,52 @@ def check_for_squares(grid: Grid):
 
     return count
 
+def is_square_rotated(grid: Grid, p1: Point, p2: Point):
+    dr = p2.row - p1.row
+    dc = p2.col - p1.col
+
+    p3 = Point(p1.row + dc, p1.col - dr)
+    p4 = Point(p2.row + dc, p2.col - dr)
+
+    if grid.get_point(p3) == "#" and grid.get_point(p4) == "#":
+        return frozenset([p1, p2, p3, p4])
+    else:
+        return None
+        
+def check_for_squares_rotated(grid: Grid):
+    count = set()
+
+    '''
+    find p1 and p2
+    '''
+
+    for row in range(len(grid.get())):
+        for col in range(len(grid.get_row(row))):
+            p1 = Point(row, col)
+
+            if grid.get_point(p1) == '#':
+                for next_row in range(row, len(grid.get())):
+                    for next_col in range(len(grid.get_row(row))):
+                        if p1.row == next_row and p1.col == next_col:
+                            pass
+                        else:
+                            p2 = Point(next_row, next_col)
+                            if grid.get_point(p2) == '#':
+                                result = is_square_rotated(grid, p1, p2)
+                                if result:
+                                    count.add(result)
+
+    return len(count)
+
+
+
+
 
 def solve(content: str):
-    return check_for_squares(Grid(content.splitlines()))
+    regular = check_for_squares(Grid(content.splitlines()))
+    rotated = check_for_squares_rotated(Grid(content.splitlines()))
+
+    return regular, rotated
 
 
 def main():

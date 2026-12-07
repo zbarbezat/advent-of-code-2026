@@ -11,8 +11,9 @@ def load_cases(n):
 
         === <name>: <expected>
 
-    followed by the case input. Use "?" as expected when the answer is not known
-    yet. Blank lines between cases are ignored.
+    followed by the case input. <expected> is one value per part, separated by
+    "|" (for example "1 | 4"). Use "?" for a part whose answer is not known yet.
+    Blank lines between cases are ignored.
     '''
     path = Path(__file__).parent.parent / str(n) / "tests.txt"
     cases = []
@@ -29,13 +30,29 @@ def load_cases(n):
             name, _, exp = header.rpartition(":")
             if not name:
                 name, exp = exp, "?"
-            name, exp = name.strip(), exp.strip()
-            expected = None if exp == "?" else exp
+            name = name.strip()
+            expected = [p.strip() for p in exp.split("|")]
             lines = []
         else:
             lines.append(line)
     flush()
     return cases
+
+
+def _status(got, expected):
+    '''
+    Compare solve()'s result with the expected values, part by part.
+    solve() may return one value (part 1 only) or a tuple/list (one per part).
+    '''
+    got_parts = [str(g) for g in got] if isinstance(got, (tuple, list)) else [str(got)]
+    checked = False
+    for i, exp in enumerate(expected):
+        if exp == "?":
+            continue
+        if i >= len(got_parts) or got_parts[i] != exp:
+            return "FAIL", got_parts
+        checked = True
+    return ("PASS" if checked else "?"), got_parts
 
 
 def run_tests(n, solve):
@@ -51,19 +68,13 @@ def run_tests(n, solve):
         try:
             got = solve(content)
         except Exception as e:
-            got = f"{type(e).__name__}: {e}"
-            status = "ERROR"
+            status, got_text = "ERROR", f"{type(e).__name__}: {e}"
         else:
-            if expected is None:
-                status = "?"
-            elif str(got) == expected:
-                status = "PASS"
-            else:
-                status = "FAIL"
+            status, got_parts = _status(got, expected)
+            got_text = " | ".join(got_parts)
         if status in ("FAIL", "ERROR"):
             failed += 1
-        exp = "?" if expected is None else expected
-        print(f"{status:<5}  {name:<{width}}  got {got}  expected {exp}")
+        print(f"{status:<5}  {name:<{width}}  got {got_text:<9}  expected {' | '.join(expected)}")
 
     print(f"\n{len(cases) - failed}/{len(cases)} cases did not fail")
     return failed == 0
